@@ -28,10 +28,10 @@ paths = ["proprietary-files.txt", "scripts/extract-files.py", "scripts/stage-*",
 inputs = ["Mu-Silicium / uefi-sheng Platforms/OnePlus/astonPkg (aston.dsc, aston.fdf), Resources/Configs/aston.toml (uefi_fd base 0xA7100000 size 0x300000, header v4), Resources/DTBs/aston.dtb. DEVICE_MODEL=0 selects OnePlus Ace 3 SMBIOS (PJE110, board 23801)."]
 configuration = ["board.toml [firmware] config/dsc/fd/packages/defines; [bootimg] dtb = build/aston/aston.dtb."]
 procedure = ["Fork uefi-sheng to uefi-aston and add the UniXNU modules to aston.dsc/aston.fdf (UniXNU.inf, UniXNUDxe.inf, UniXNURamDiskDxe.inf, DarwinBoot.inf, DiskIoDxe, Fat, HobLib, FdtLib), then ./unixnu build firmware --uefi ../uefi-aston."]
-findings = ["Upstream astonPkg does not include the UniXNU integration modules (shengPkg does); this is the first firmware task."]
+findings = ["Upstream astonPkg did not include the UniXNU modules (shengPkg does); uefi-aston commit 5d5d257 adds UniXNU.inf, UniXNUDxe.inf, UniXNURamDiskDxe.inf, DarwinBoot.inf to aston.dsc/DXE.inc/aston.fdf plus UniXNULib/FdtLib/HobLib, and comments out the missing aston/AcpiTables.inf.", "Firmware build on this Windows host stops at 'llvm-lib not found on PATH'; EDK2 CLANGPDB needs clang/lld-link/llvm-lib/llvm-rc on a Linux or macOS host.", "Binaries/aston vendor DXE drivers come from the Project-Silicium/Device-Binaries submodule and must be imported from the stock firmware."]
 completion = ["Firmware image builds, enters UniXNU via DarwinBoot, publishes the framebuffer, and preserves the documented memory reservations."]
 limits = ["No firmware preflight/extract scripts yet; the ColorOS 17 full package at G:/1shuaji/ace3 17/images can be used as the vendor source."]
-next_action = ["Add UniXNU modules to astonPkg DSC/FDF and build firmware."]
+next_action = ["Build SILICIUM_UEFI.fd on Linux/macOS with the LLVM toolchain and a preflight that imports Binaries/aston from the ColorOS package."]
 evidence = []
 
 [[area]]

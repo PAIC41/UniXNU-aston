@@ -55,6 +55,7 @@ include_dirs = ["soc:dts"]
 # Mu-Silicium fork with the OnePlus astonPkg (Resources/Configs/aston.toml: FD base 0xA7100000, size 0x300000).
 # The stock uefi-sheng astonPkg does NOT yet include the UniXNU modules; see README "UEFI integration".
 # preflight = ["scripts/check-aston.py"]   # TODO: fetch/extract/check firmware inputs from the official package
+# UniXNU-integrated fork: ../uefi-aston (uefi-sheng + UniXNU modules in astonPkg, commit 5d5d257).
 config = "aston"
 dsc = "Platforms/OnePlus/astonPkg/aston.dsc"
 fd = "Build/astonPkg/{target}_CLANGPDB/FV/SILICIUM_UEFI.fd"

@@ -24,8 +24,7 @@ Full inventory: `../device-inputs/HARDWARE-INVENTORY.md`.
 
 ## Current gaps (read before building)
 
-1. **UEFI integration** — upstream `astonPkg` is the stock Mu-Silicium port and does **not** include the UniXNU modules. Fork `uefi-sheng` to `uefi-aston` and add to `aston.dsc` / `aston.fdf`:
-   `UniXNUPkg/Application/UniXNU/UniXNU.inf`, `UniXNUPkg/Driver/UniXNUDxe/UniXNUDxe.inf`, `UniXNUPkg/Driver/UniXNURamDiskDxe/UniXNURamDiskDxe.inf`, `DarwinBootPkg/Driver/DarwinBoot.inf`, `DiskIoDxe`, `Fat`, plus `HobLib`/`FdtLib` library mappings (see sheng.dsc for the pattern).
+1. **UEFI integration (done in `../uefi-aston`, commit 5d5d257)** — `Platforms/OnePlus/astonPkg` now lists `UniXNU.inf`, `UniXNUDxe.inf`, `UniXNURamDiskDxe.inf`, `DarwinBoot.inf` in `aston.dsc`, adds them to `Include/DXE.inc` / `aston.fdf`, maps `UniXNULib`/`FdtLib`/`HobLib`, and comments out the missing `aston/AcpiTables.inf`. **Still to do:** build `SILICIUM_UEFI.fd` on Linux/macOS (EDK2 CLANGPDB needs `clang`, `lld-link`, `llvm-lib`, `llvm-rc`; not available on this Windows host), and provide the vendor `Binaries/aston` DXE drivers (Device-Binaries submodule) via a preflight script.
 2. **Touch** — no Synaptics TCM component exists in UniXNU (only `ShengNovatekTouch`). A Synaptics S3910 SPI driver has to be written/ported.
 3. **Wi-Fi/BT** — Ace 3 uses WCN6855/QCA6490, not WCN7850; `Ath12kWifi` / `QcaBluetooth` cannot be reused.
 4. **Firmware preflight** — `scripts/check-aston.py` and the firmware extract scripts are not written; `[firmware.image]` is intentionally absent. Use `G:/1shuaji/ace3 17/images` as the vendor source.
