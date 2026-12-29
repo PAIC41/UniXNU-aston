@@ -95,7 +95,8 @@ jobs:
               ;;
             27)
               OS_DIR="ipados-27.0.1-24A446"
-              CFG_DIR=$([ "$EFFECTIVE_PAGE" = "4k" ] && echo "aston_4k" || echo "aston")
+              # Output config dir equals the defconfig stem: aston_ipados27_defconfig.
+              CFG_DIR=$([ "$EFFECTIVE_PAGE" = "4k" ] && echo "aston_ipados27_4k" || echo "aston_ipados27")
               USES_SEED="true"
               ;;
             26)
@@ -288,9 +289,6 @@ jobs:
           PAGE_SIZE: ${{ steps.refs.outputs.effective_page }}
           GPU_BACKEND: ${{ inputs.gpu_backend }}
           USES_SEED: ${{ steps.refs.outputs.uses_seed }}
-          # aston has no display/GPU/touch drivers yet: skip sheng's BootDiagExport.c
-          # (it references those components' diagnostic symbols).
-          UNIXNU_STORAGE_MINIMAL: "1"
         run: |
           if [ -z "$UNIXNU_LAB_PASSWORD" ]; then
             export UNIXNU_LAB_PASSWORD="password"

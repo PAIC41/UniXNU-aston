@@ -1,6 +1,6 @@
 --- a/osfmk/arm64/cpu.c
 +++ b/osfmk/arm64/cpu.c
-@@ -1332,3 +1332,29 @@
+@@ -1332,3 +1332,31 @@
  {
  	return false;
  }
@@ -12,6 +12,7 @@
 + * the bring-up kernel linkable; these functions are only reached by the
 + * PGO metadata export path, not by normal boot.
 + */
++__attribute__((weak, visibility("hidden")))
 +uint64_t
 +__llvm_profile_get_size_for_buffer_internal(const char *a0, const char *a1, const char *a2,
 +    const char *a3, const char *a4, const char *a5, const char *a6, const char *a7,
@@ -22,6 +23,7 @@
 +	return 0;
 +}
 +
++__attribute__((weak, visibility("hidden")))
 +int
 +__llvm_profile_write_buffer_internal(char *buffer, const char *a0, const char *a1,
 +    const char *a2, const char *a3, const char *a4, const char *a5, const char *a6,
