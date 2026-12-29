@@ -22,10 +22,9 @@ CONFIG_XNU_NATIVE_RAM_BLOCK=y
 CONFIG_XNU_OWNER_CACHE_MOUNT=y
 CONFIG_XNU_OWNER_CACHE_STARTUP=y
 CONFIG_XNU_OWNER_BOOT_MANIFEST=y
-# Data seed (APFS packed ramdisk) can only be built on macOS; without it the payload
-# step refuses to publish a Data volume. Keep the read-only root/cache path here and
-# re-enable Data mount once the macOS/GitHub Actions runtime build produces data.dbr.
-CONFIG_XNU_OWNER_DATA_MOUNT=n
+# macOS/GitHub Actions (macos-build branch): the runtime build creates the APFS Data
+# seed (data.dbr) and binds its volume UUID; Data mount is required for userland.
+CONFIG_XNU_OWNER_DATA_MOUNT=y
 CONFIG_XNU_OWNER_UNION_SYSTEMOS=y
 # Placeholder until a Data seed is built on macOS; runtime.bind_seed() rewrites this
 # line with the real APFS Data volume UUID when the seed is prepared.

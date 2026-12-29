@@ -132,9 +132,8 @@ title = "UniXNU"
 kernel_args = ["-v", "serial=3", "aks=1"]
 
 [payload.runtime]
-# Linux first build: the runtime builder (GPU addon, Apple auth layer, Data seed) needs macOS
-# hdiutil/diskutil and an APFS seed. Enabled again for the macOS/GitHub Actions build.
-enabled = false
+# macOS/GitHub Actions build (macos-build branch): runtime builder enabled for the
+# GPU addon, Apple auth layer and Data seed (requires macOS hdiutil/diskutil/aea).
 tool = "scripts/build-boot-runtime.py"
 target = "ios27"
 build = "24A446"
