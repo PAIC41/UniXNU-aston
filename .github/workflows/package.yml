@@ -308,6 +308,13 @@ jobs:
           fi
           scripts/package.sh "${args[@]}"
 
+      - name: userdata root image
+        if: ${{ inputs.os == '27' && steps.refs.outputs.effective_page == '16k' }}
+        working-directory: device
+        run: |
+          ../UniXNU/unixnu defconfig aston_ipados27_defconfig -D "$PWD"
+          ../UniXNU/unixnu build userdata --os 27 -D "$PWD"
+
       - uses: actions/cache/save@v4
         if: always() && steps.refs.outputs.uses_seed == 'true' && steps.data-cache.outputs.cache-hit != 'true' && hashFiles(format('{0}/runtime/data.dbr', steps.refs.outputs.work_dir)) != ''
         with:
@@ -337,3 +344,14 @@ jobs:
             ${{ steps.refs.outputs.work_dir }}/payload/payload.img
             ${{ steps.refs.outputs.work_dir }}/kernel/kernel.macho
             ${{ steps.refs.outputs.work_dir }}/package.manifest.json
+
+      - name: userdata root image artifact
+        if: ${{ inputs.os == '27' && steps.refs.outputs.effective_page == '16k' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: userdata-27-16k
+          retention-days: 1
+          if-no-files-found: error
+          path: |
+            ${{ steps.refs.outputs.work_dir }}/userdata/userdata-root.img
+            ${{ steps.refs.outputs.work_dir }}/userdata/userdata-root.json
