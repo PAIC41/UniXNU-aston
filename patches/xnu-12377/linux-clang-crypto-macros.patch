@@ -1,0 +1,57 @@
+diff --git a/osfmk/arm64/corecrypto/arm64_isa_compatibility.h b/osfmk/arm64/corecrypto/arm64_isa_compatibility.h
+--- a/osfmk/arm64/corecrypto/arm64_isa_compatibility.h
++++ b/osfmk/arm64/corecrypto/arm64_isa_compatibility.h
+@@ -148,43 +148,43 @@
+ #else
+ 
+ .macro SHA1SU0
+-sha1su0 q$0, q$1, q$2
++sha1su0 v$0.4s, v$1.4s, v$2.4s
+ .endm
+ 
+ .macro SHA1SU1
+-sha1su1 q$0, q$1
++sha1su1 v$0.4s, v$1.4s
+ .endm
+ 
+ .macro SHA1C
+-sha1c   q$0, q$1, q$2
++sha1c   q$0, s$1, v$2.4s
+ .endm
+ 
+ .macro SHA1M
+-sha1m   q$0, q$1, q$2
++sha1m   q$0, s$1, v$2.4s
+ .endm
+ 
+ .macro SHA1P
+-sha1p   q$0, q$1, q$2
++sha1p   q$0, s$1, v$2.4s
+ .endm
+ 
+ .macro SHA1H
+-sha1h   q$0, q$1
++sha1h   s$0, s$1
+ .endm
+ 
+ .macro SHA256SU0
+-sha256su0    q$0, q$1
++sha256su0    v$0.4s, v$1.4s
+ .endm
+ 
+ .macro SHA256SU1
+-sha256su1    q$0, q$1, q$2
++sha256su1    v$0.4s, v$1.4s, v$2.4s
+ .endm
+ 
+ .macro SHA256H
+-sha256h    q$0, q$1, q$2
++sha256h    q$0, q$1, v$2.4s
+ .endm
+ 
+ .macro SHA256H2
+-sha256h2    q$0, q$1, q$2
++sha256h2    q$0, q$1, v$2.4s
+ .endm
+ 
+ #endif

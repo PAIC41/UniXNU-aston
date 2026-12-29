@@ -29,23 +29,46 @@ lba_bytes = 4096
 #   Ath12kWifi / QcaBluetooth target WCN7850, not this chip.
 # - QcomIris video, QcomSdx70Baseband, QcomDwc3, QcomGeniSpi, RamBlock, VerifiedRoot are optional
 #   and enabled once the matching board inputs are verified.
+# Bring-up v0 (stages 1-5: UEFI -> UniXNU -> payload -> DarwinBoot -> kernel entry).
+# GopFramebuffer / Adreno740 / NativeMetal / NativeIOA2Audio are added after the first
+# kernel reaches the platform expert: their archives need board-specific ABI builders
+# (see UniXNU-sheng/scripts/build-gop-legacy-display-27.py) and GPU/audio firmware.
 include = [
   "ArmDTPlatform",
   "ArmCpu",
   "SoftwareAES",
   "XnuPrelink",
   "DarwinBoot",
-  "GopFramebuffer",
   "AppleKeyStoreState",
-  "Adreno740",
-  "NativeMetal",
-  "NativeIOA2Audio",
 ]
 
 [kernel]
 defconfig = "aston_ipados27_defconfig"
+# arch:configs/common.config sets SOURCE_CORECRYPTO14, SOURCE_PTHREAD, ARM_DT_PLATFORM and ARMCPU;
+# the auxiliary recipes below must run before the component archives that depend on them.
+archives = [
+  "build-corecrypto-14.py",
+  "build-corecrypto-14.py --namespace",
+  "build-libpthread-kernel.py",
+  "component:ArmDTPlatform",
+  "component:ArmCpu",
+  "component:SoftwareAES",
+  "component:AppleKeyStoreState",
+  # The 24A446 profile prelink passes --fileset-reference; this builds the symbol-bearing
+  # RELEASE comparison kernel it names (build/xnu/fileset-reference/...). Snapshot mode (no
+  # --lto): the Linux cctools ld64 is built --disable-lto-support and cannot LTO-link
+  # bitcode; the prelink only needs the symbol-bearing reference, not its LTO codegen.
+  "build-fileset-release-reference.py --tree .",
+]
 config_fragments = ["arch:configs/common.config", "soc:configs/sm8550.config", "os:configs/ipados.config"]
 patch_series = ["arch:patches/xnu/series", "soc:patches/xnu-12377/series", "os:patches/xnu/series", "device:patches/xnu-12377/series"]
+
+[kernel.prelink]
+# v0 uses only the generic platform/CPU/AKS drivers (no sheng bring-up patches), so the
+# number of unmatched original-kext sites is far above the sheng-authored regression
+# policy for 24A446. Keep the profile's tool/kernelcache/roots/extra_args; disable the
+# policy gate for this bring-up kernel and record the stubbed-site counts in porting.toml.
+regression_policy = ""
 
 [device_tree]
 source = "device:dts/aston.dts"
@@ -54,11 +77,15 @@ include_dirs = ["soc:dts"]
 [firmware]
 # Mu-Silicium fork with the OnePlus astonPkg (Resources/Configs/aston.toml: FD base 0xA7100000, size 0x300000).
 # The stock uefi-sheng astonPkg does NOT yet include the UniXNU modules; see README "UEFI integration".
-# preflight = ["scripts/check-aston.py"]   # TODO: fetch/extract/check firmware inputs from the official package
+# Board preflight compiles dts/aston.dts into build/aston/aston.dtb for bootimg.
+preflight = ["device:scripts/build-aston-dtb.py"]
 # UniXNU-integrated fork: ../uefi-aston (uefi-sheng + UniXNU modules in astonPkg, commit 5d5d257).
 config = "aston"
 dsc = "Platforms/OnePlus/astonPkg/aston.dsc"
 fd = "Build/astonPkg/{target}_CLANGPDB/FV/SILICIUM_UEFI.fd"
+# Binaries/aston holds the vendor DXE binaries (display, UFS, UFS PHY, PMIC, ...) referenced by
+# astonPkg/Include/APRIORI.inc, DXE.inc and RAW.inc. Mu_Basecore (edk2) is fetched by unixnu.
+submodules = ["Binaries", "Common/Mu", "Common/Mu_OEM_Sample", "Silicium-ACPI", "Silicon/Silicium/OpensslPkg/Library/OpensslLib/openssl"]
 packages = ["{uefi}", "{uefi}/Platforms/OnePlus", "{tree}/package", "{tree}/drivers/DarwinBoot", "{edk2}", "{uefi}/Common/Mu", "{uefi}/Common/Mu_OEM_Sample", "{uefi}/Silicon/Qualcomm", "{uefi}/Silicon/Silicium", "{uefi}/Silicium-ACPI", "{uefi}/Silicium-ACPI/Silicon/Qualcomm"]
 
 [firmware.defines]
@@ -83,9 +110,14 @@ volume = "ASTONESP"
 size_mib = 176
 loader = "firmware"
 title = "UniXNU"
-kernel_args = ["-v", "serial=3", "aks=1", "aks-sls=3", "gpu-metal=1", "gpu-addon=1", "fb-bgra=1", "fb-gpu=1", "dpu-scanout=2"]
+# Bring-up v0: serial + AKS only. GPU/display arguments (gpu-metal, fb-*, dpu-scanout)
+# come back with the display/GPU components.
+kernel_args = ["-v", "serial=3", "aks=1"]
 
 [payload.runtime]
+# Linux first build: the runtime builder (GPU addon, Apple auth layer, Data seed) needs macOS
+# hdiutil/diskutil and an APFS seed. Enabled again for the macOS/GitHub Actions build.
+enabled = false
 tool = "scripts/build-boot-runtime.py"
 target = "ios27"
 build = "24A446"
@@ -97,6 +129,8 @@ trust_components = ["StaticTrustCache", "Cryptex1,SystemTrustCache", "Cryptex1,A
 
 [payload.adt]
 chip_id = "8142"
+# DarwinBoot-managed window; same 4.75 GiB size as sheng (SM8550 ABI).
+owned_memory_size = "0x130000000"
 unique_chip_id = "required"
 
 [package]

@@ -15,16 +15,15 @@
 
     // TODO(bluetooth): bt-qca-converged / qca6490, same dependency as Wi-Fi above.
 
-    // 12 GiB SKU. Ranges copied from the live memory node (holes already removed by the bootloader).
+    // 12 GiB SKU. The live device tree has 7 ranges (holes already removed by the bootloader):
+    //   0x80000000+0xe00000, 0x811d0000+0x56e30000, 0xd8140000+0x20000,
+    //   0xe1bb0000+0x1e450000, 0x8_80000000+0x37900000, 0x8_c0000000+0xc0000000, 0x9_80000000+0x180000000
+    // UniXNU's ADT handoff requires one contiguous DRAM range (devicetree.py generate()); mirror
+    // sheng: describe the low 2 GiB bank here and let DarwinBoot select the 4.75 GiB managed
+    // window (payload.adt owned_memory_size) from the firmware memory map.
     memory@80000000 {
         device_type = "memory";
-        reg = <0x0 0x80000000 0x0 0xe00000>,
-              <0x0 0x811d0000 0x0 0x56e30000>,
-              <0x0 0xd8140000 0x0 0x20000>,
-              <0x0 0xe1bb0000 0x0 0x1e450000>,
-              <0x8 0x80000000 0x0 0x37900000>,
-              <0x8 0xc0000000 0x0 0xc0000000>,
-              <0x9 0x80000000 0x1 0x80000000>;
+        reg = <0x0 0x80000000 0x0 0x80000000>;
     };
 
     reserved-memory {

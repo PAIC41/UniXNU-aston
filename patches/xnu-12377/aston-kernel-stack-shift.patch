@@ -1,0 +1,26 @@
+diff --git a/osfmk/kern/stack.c b/osfmk/kern/stack.c
+--- a/osfmk/kern/stack.c
++++ b/osfmk/kern/stack.c
+@@ -154,6 +154,14 @@
+ static vm_offset_t stack_alloc_internal(void);
+ static void stack_free_stack(vm_offset_t);
+ 
++/*
++ * aston: log2 of the kernel stack allocation alignment. XnuPrelink's reviewed
++ * site (fileset-24A446-symbols.json) binds AMFI's PAGE_SHIFT_CONST GOT slot,
++ * which it uses for stack-room checks, to this symbol. Same identity sheng
++ * exposes from its bring-up patch; on 16 KiB pages it equals PAGE_SHIFT_CONST.
++ */
++__attribute__((used)) SECURITY_READ_ONLY_LATE(uint32_t) unixnu_kernel_stack_shift;
++
+ static void
+ stack_init(void)
+ {
+@@ -174,6 +182,7 @@
+ 	}
+ 
+ 	stack_addr_mask = roundup_pow2(kernel_stack_size) - 1;
++	unixnu_kernel_stack_shift = (uint32_t)__builtin_ctzl(stack_addr_mask + 1);
+ 	kernel_stack_mask = ~stack_addr_mask;
+ }
+ STARTUP(TUNABLES, STARTUP_RANK_MIDDLE, stack_init);

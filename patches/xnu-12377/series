@@ -1,0 +1,14 @@
+# Board patches for xnu-12377, one per line in application order.
+# Linux build workaround: the pinned upstream LLVM clang accepts only 3 arguments to __ptrauth,
+# while XNU 12377 uses Apple clang's 4th "authenticates-null-values" argument. Drop the
+# annotation (same semantics as OS_PTRAUTH_SIGNED_PTR) so the Linux toolchain can compile arm64e.
+linux-clang-ptrauth.patch
+# Linux build workaround: upstream clang's Arm64 assembler rejects the q-register SHA1/SHA256
+# operand forms that Apple clang accepts; use the v.4s/s forms XNU already uses for Apple clang.
+linux-clang-crypto-macros.patch
+# Bring-up v0: NULL defaults for ArmCpu's weak_import board hooks (sleep/idle/display/GPU).
+aston-platform-hooks.patch
+# Bring-up v0: stub the compiler-rt profile runtime symbols OSKext's PGO export calls
+# (upstream clang installed without compiler-rt for Darwin).
+aston-llvm-profile-stubs.patch
+aston-kernel-stack-shift.patch
