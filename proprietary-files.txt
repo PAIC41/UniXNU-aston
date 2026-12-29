@@ -1,0 +1,23 @@
+# Required firmware inputs: relative path | source | SHA-256 | consumer
+#
+# TODO: extract from the ColorOS 17 full package (G:/1shuaji/ace3 17/images/*.img: vendor.img, odm.img,
+# dsp.img, modem.img, bluetooth.img) or from the rooted phone (/vendor/firmware, /vendor/firmware_mnt),
+# then replace the placeholder hashes. Extracted firmware lives in no repository.
+#
+# GPU (Adreno 740) - same files sheng uses, present in /vendor/firmware on PJE110:
+# a740_zap.mbn / a740_zap.b00..b02 / a740_zap.elf / a740_zap.mdt   | vendor | TODO | Adreno740 / AdrenoFirmware
+# gmu_gen70200.bin                                                 | vendor | TODO | Adreno740
+# a740_sqe.fw                                                      | vendor | TODO | Adreno740
+# gen70200_sqe.fw (name TBC)                                       | vendor | TODO | Adreno740
+#
+# Audio DSP (ADSP) - from dsp.img / vendor:
+# adsp.mdt, adsp.b00..bNN, adspr.jsn, adspua.jsn                  | vendor | TODO | NativeIOA2Audio
+#
+# Touch (Synaptics S3910, firmware_name AA551) - from /vendor/firmware or vendor.img:
+# (firmware is built into the driver today; no separate file found on device)
+#
+# Wi-Fi / BT (WCN6855 / QCA6490) - from vendor.img / bluetooth.img (blocked on driver):
+# wlan/qca_cld/qca6490/WCNSS_qcom_cfg.ini, wlan_mac.bin          | vendor | TODO | WCN6855 driver (TBD)
+# BT firmware (qca6490 / kiwi)                                    | vendor | TODO | QcaBluetooth (TBD)
+#
+# Modem (optional, QcomSdx70Baseband): modem.img contents         | vendor | TODO | QcomSdx70Baseband

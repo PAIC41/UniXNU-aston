@@ -1,0 +1,6 @@
+[[source]]
+name = "sm8550"
+kind = "soc"
+git = "https://github.com/UniXNU/UniXNU-sm8550-common"
+# Reviewed SM8550 common commit (same pin as UniXNU-sheng, 2026-12-29).
+commit = "e595ea04228e89752c1081a75bdcdbc513c473d9"

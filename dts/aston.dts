@@ -1,0 +1,57 @@
+// SPDX-License-Identifier: BSD-3-Clause
+// OnePlus Ace 3 (PJE110, codename aston) - SM8550 / Adreno 740 / 12 GiB
+// Values taken from the live device tree of a rooted PJE110 on ColorOS 17.0.1.200:
+//   /sys/firmware/fdt (decompiled -> phone.dts), /proc/cmdline.
+/dts-v1/;
+/include/ "sm8550.dtsi"
+
+/ {
+    model = "OnePlus Ace 3 (PJE110)";
+    compatible = "oneplus,aston", "qcom,sm8550";
+
+    // TODO(wifi): Ace 3 uses WCN6855/QCA6490 (cnss-qca-converged, fw wlan/qca_cld/qca6490 "kiwi"),
+    // not WCN7850. Do not copy sheng's wcn7850 nodes; a WCN6855 driver component is required first.
+    // wlan { compatible = "qcom,wcn6855"; ... };
+
+    // TODO(bluetooth): bt-qca-converged / qca6490, same dependency as Wi-Fi above.
+
+    // 12 GiB SKU. Ranges copied from the live memory node (holes already removed by the bootloader).
+    memory@80000000 {
+        device_type = "memory";
+        reg = <0x0 0x80000000 0x0 0xe00000>,
+              <0x0 0x811d0000 0x0 0x56e30000>,
+              <0x0 0xd8140000 0x0 0x20000>,
+              <0x0 0xe1bb0000 0x0 0x1e450000>,
+              <0x8 0x80000000 0x0 0x37900000>,
+              <0x8 0xc0000000 0x0 0xc0000000>,
+              <0x9 0x80000000 0x1 0x80000000>;
+    };
+
+    reserved-memory {
+        #address-cells = <2>;
+        #size-cells = <2>;
+        ranges;
+        // Live DT: /reserved-memory/splash_region  reg = <0x0 0xb8000000 0x0 0x2b00000>
+        // (identical to sheng, so [bootimg] dtb_node in board.toml carries the same values).
+        splash_region: framebuffer@b8000000 {
+            label = "cont_splash_region";
+            reg = <0 0xb8000000 0 0x2b00000>;
+            no-map;
+        };
+    };
+};
+
+// SM8550: 3x Cortex-A510 (E) + 2x Cortex-A715 + 2x Cortex-A710 + 1x Cortex-X3 (P).
+&cpu0 { unixnu,cluster-type = "E"; };
+&cpu1 { unixnu,cluster-type = "E"; };
+&cpu2 { unixnu,cluster-type = "E"; };
+&cpu3 { unixnu,cluster-type = "P"; };
+&cpu4 { unixnu,cluster-type = "P"; };
+&cpu5 { unixnu,cluster-type = "P"; };
+&cpu6 { unixnu,cluster-type = "P"; };
+&cpu7 { unixnu,cluster-type = "P"; };
+&ufs { status = "okay"; };
+&ufsphy { status = "okay"; };
+&gpu { status = "okay"; };
+&gmu { status = "okay"; };
+&gpu_smmu { status = "okay"; };
