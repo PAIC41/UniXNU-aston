@@ -10,8 +10,28 @@ CONFIG_XNU_ARMVIRT_PLATFORM=n
 CONFIG_XNU_ARM_DT_PLATFORM=y
 CONFIG_XNU_ARMCPU=y
 CONFIG_XNU_KERNEL_CHAINED_FIXUPS=y
-# Bring-up v0: no display / GPU drivers yet (stages 1-5 only). Turn these back on together
-# with GopFramebuffer / Adreno740 and their board archives.
+# Bring-up v1: source storage / ShengUfs (dual-system unixnu partition) enabled.
+# The archive comes from build-sheng-source-storage.py (component:ShengUfs); it is
+# force-loaded through XNU_EXTRA_LD_ARCHIVES, not XNU_NATIVE_UFS.
+CONFIG_XNU_EXTRA_LD_ARCHIVES="-Wl,-force_load,{tree}/build/sheng-source-storage/libShengSourceStorage.a"
+CONFIG_XNU_SOURCE_STORAGE_TABLES="userdata"
+CONFIG_XNU_SOURCE_STORAGE=y
+CONFIG_XNU_OWNER_ROOT_AUDIT=y
+CONFIG_XNU_OWNER_ROOT_TRUST=y
+CONFIG_XNU_NATIVE_RAM_BLOCK=y
+CONFIG_XNU_OWNER_CACHE_MOUNT=y
+CONFIG_XNU_OWNER_CACHE_STARTUP=y
+CONFIG_XNU_OWNER_BOOT_MANIFEST=y
+# Data seed (APFS packed ramdisk) can only be built on macOS; without it the payload
+# step refuses to publish a Data volume. Keep the read-only root/cache path here and
+# re-enable Data mount once the macOS/GitHub Actions runtime build produces data.dbr.
+CONFIG_XNU_OWNER_DATA_MOUNT=n
+CONFIG_XNU_OWNER_UNION_SYSTEMOS=y
+# Placeholder until a Data seed is built on macOS; runtime.bind_seed() rewrites this
+# line with the real APFS Data volume UUID when the seed is prepared.
+CONFIG_XNU_OWNER_DATA_VOLUME_UUID="00000000-0000-0000-0000-000000000000"
+# Display/GPU stay off for now. Turn these back on together with GopFramebuffer /
+# Adreno740 and their board archives.
 CONFIG_XNU_NATIVE_LEGACY_DISPLAY=n
 CONFIG_XNU_NATIVE_ADRENO=n
 # CONFIG_XNU_NATIVE_UFS is not set

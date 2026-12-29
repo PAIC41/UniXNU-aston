@@ -1,0 +1,42 @@
+--- a/osfmk/arm64/cpu.c
++++ b/osfmk/arm64/cpu.c
+@@ -1358,3 +1358,39 @@
+ 	(void)buffer; (void)a0; (void)a1; (void)a2; (void)a3; (void)a4; (void)a5; (void)a6; (void)a7;
+ 	return 0;
+ }
++
++/*
++ * aston v1 source-storage bring-up: weak defaults for sheng-only diagnostic
++ * counters and optional helpers referenced by the force-loaded
++ * libShengSourceStorage.a (BootLog/BootWatchdogPolicy/NativeRamBlock), where
++ * the full sheng build has the corresponding display/GPU/touch/audio drivers
++ * and device patches. Diagnostics degrade to zero / no-op.
++ */
++__attribute__((weak, visibility("hidden"))) volatile uint32_t sheng_idle_enter[8];
++__attribute__((weak, visibility("hidden"))) volatile uint32_t sheng_idle_disallowed[8];
++__attribute__((weak, visibility("hidden"))) volatile uint32_t sheng_idle_sigp_cleared;
++__attribute__((weak, visibility("hidden"))) volatile uint32_t sheng_idle_sigp_refused;
++__attribute__((weak, visibility("hidden"))) volatile uint32_t vt_paravirt_stage;
++__attribute__((weak, visibility("hidden"))) volatile uint32_t vt_paravirt_opens;
++__attribute__((weak, visibility("hidden"))) volatile uint32_t vt_paravirt_messages;
++__attribute__((weak, visibility("hidden"))) volatile uint32_t vt_paravirt_refused;
++__attribute__((weak, visibility("hidden"))) volatile uint32_t vt_host_sessions;
++__attribute__((weak, visibility("hidden"))) volatile uint32_t vt_host_frames_in;
++__attribute__((weak, visibility("hidden"))) volatile uint32_t vt_host_frames_out;
++__attribute__((weak, visibility("hidden"))) volatile uint32_t vt_host_frames_dropped;
++__attribute__((weak, visibility("hidden"))) volatile uint32_t vt_host_errors;
++__attribute__((weak, visibility("hidden"))) volatile uint32_t vt_host_error_stage;
++__attribute__((weak, visibility("hidden"))) volatile int32_t vt_host_error_value;
++
++__attribute__((weak, visibility("hidden")))
++void sheng_wait_display_ready(uint32_t timeout_ms)
++{
++	(void)timeout_ms;
++}
++
++__attribute__((weak, visibility("hidden")))
++bool ml_static_mfree_prepare(uintptr_t addr, uintptr_t size)
++{
++	(void)addr; (void)size;
++	return false;
++}

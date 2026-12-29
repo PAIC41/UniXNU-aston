@@ -44,6 +44,13 @@ include = [
   "XnuPrelink",
   "DarwinBoot",
   "AppleKeyStoreState",
+  # Storage (step 2 of bring-up): ShengUfs (vendored under drivers/ShengUfs with the
+  # GPT root-layout partition name changed to "unixnu") + its dependencies
+  # VirtioMmioBlock and VerifiedRoot. The source-storage runtime archive is linked
+  # through CONFIG_XNU_EXTRA_LD_ARCHIVES below and started from bsd_init via
+  # patches/xnu-12377/source-storage-runtime.patch.
+  "ShengUfs",
+  "RamBlock",
 ]
 
 [kernel]
@@ -58,6 +65,11 @@ archives = [
   "component:ArmCpu",
   "component:SoftwareAES",
   "component:AppleKeyStoreState",
+  # ShengUfs redirects to build-sheng-source-storage.py on arm64e (policy headers
+  # from device scripts/policies/ipados-27.0.1-24A446, sources from device package/).
+  "component:VirtioMmioBlock",
+  "component:ShengUfs",
+  "component:RamBlock",
   # The 24A446 profile prelink passes --fileset-reference; this builds the symbol-bearing
   # RELEASE comparison kernel it names (build/xnu/fileset-reference/...). Snapshot mode (no
   # --lto): the Linux cctools ld64 is built --disable-lto-support and cannot LTO-link
@@ -112,6 +124,7 @@ ramdisk_compression = "uefi-chunks"
 [payload]
 volume = "ASTONESP"
 size_mib = 176
+root_policies = "{tree}/build/sheng-source-storage/root-policies.bin"
 loader = "firmware"
 title = "UniXNU"
 # Bring-up v0: serial + AKS only. GPU/display arguments (gpu-metal, fb-*, dpu-scanout)

@@ -12,3 +12,7 @@ aston-platform-hooks.patch
 # (upstream clang installed without compiler-rt for Darwin).
 aston-llvm-profile-stubs.patch
 aston-kernel-stack-shift.patch
+source-storage-runtime.patch
+aston-storage-stubs.patch
+aston-uitrace-stubs.patch
+aston-latency-stubs.patch

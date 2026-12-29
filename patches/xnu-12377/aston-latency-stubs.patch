@@ -1,0 +1,19 @@
+--- a/osfmk/arm64/cpu.c
++++ b/osfmk/arm64/cpu.c
+@@ -1404,3 +1404,16 @@
+ 	(void)pid; (void)role;
+ 	return 0;
+ }
++
++/* aston v1: weak defaults for sheng's latency-trace hooks
++ * (sheng-latency-trace.patch / sheng-exit-latency.patch / sheng-unnest-trace.patch).
++ * BootLatencyTrace.c assigns its callbacks when these globals exist. */
++__attribute__((weak, visibility("hidden")))
++void (*sheng_user_fault_hook)(int, const int64_t *, unsigned);
++__attribute__((weak, visibility("hidden")))
++void (*sheng_unnest_hook)(uint64_t, uint64_t);
++__attribute__((weak, visibility("hidden")))
++void (*sheng_user_exit_hook)(int, int, uint32_t, uint64_t, const char *, const char *);
++__attribute__((weak, visibility("hidden"))) uint64_t sheng_sb_wait_tid;
++__attribute__((weak, visibility("hidden")))
++void (*sheng_sb_wait_hook)(unsigned, uint64_t, unsigned, int, uint32_t);
