@@ -28,7 +28,7 @@ Full inventory: `../device-inputs/HARDWARE-INVENTORY.md`.
 2. **Touch** — no Synaptics TCM component exists in UniXNU (only `ShengNovatekTouch`). A Synaptics S3910 SPI driver has to be written/ported.
 3. **Wi-Fi/BT** — Ace 3 uses WCN6855/QCA6490, not WCN7850; `Ath12kWifi` / `QcaBluetooth` cannot be reused.
 4. **Firmware preflight** — `scripts/check-aston.py` and the firmware extract scripts are not written; `[firmware.image]` is intentionally absent. Use `G:/1shuaji/ace3 17/images` as the vendor source.
-5. **Panel init sequence** — must be extracted from the vendor `dtbo.img` before DPU 9.0 scanout can work.
+5. **Panel init sequence** — the live DT only carries the panel name (`dsi_panel_AA551_P_3_A0004_dsc_cmd` is a stub node with `qcom,dsi-display-active`); init commands live in the vendor kernel driver (`techpack/display/msm/dsi/dsi-panel-AA551*.c` in OnePlus's PJE110 kernel source) or in the stock `DisplayDxe` XML data under `Binaries/aston`.
 
 ## Quick start (Linux or macOS host)
 
