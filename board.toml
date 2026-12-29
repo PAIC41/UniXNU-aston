@@ -14,10 +14,14 @@ kit = "aston"
 page_size = 16384
 
 [userdata]
-# /dev/block/by-name/userdata -> /dev/block/sda14 on PJE110 (ColorOS 17.0.1.200).
-# start=33298272, size=457361528 in 512-byte sectors -> 4096-byte LBAs.
-first_lba = 4162284
-last_lba = 61332474
+# Dual-system layout (2026-12-29): UniXNU owns the new 64 GiB GPT partition "unixnu"
+# (/dev/block/by-name/unixnu -> /dev/block/sda15, 4096-byte LBA 44555008..61332223,
+# start 356440064 / size 134217728 in 512-byte sectors). It was carved from the tail
+# of the original userdata by shrinking its F2FS from 57170191 to 40392463 blocks.
+# Android's remaining userdata is now /dev/block/sda14, LBA 4162284..44555007
+# (154.086 GiB). The UFS driver/payload must target the unixnu partition, not sda14.
+first_lba = 44555008
+last_lba = 61332223
 lba_bytes = 4096
 
 [components]

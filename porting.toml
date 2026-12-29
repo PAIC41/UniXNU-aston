@@ -4,20 +4,20 @@ schema_version = 1
 name = "aston"
 soc = "SM8550"
 os_profile = "ipados-27.0.1-24A446"
-summary = "OnePlus Ace 3 (PJE110) / OnePlus 12R (aston, SM8550, Adreno 740, 12 GiB). Device skeleton created from the live device tree of a rooted PJE110 on ColorOS 17.0.1.200; UEFI port (Mu-Silicium astonPkg) exists upstream, UniXNU drivers for Synaptics S3910 touch and WCN6855/QCA6490 Wi-Fi are still missing."
+summary = "OnePlus Ace 3 (PJE110) / OnePlus 12R (aston, SM8550, Adreno 740, 12 GiB). Device skeleton created from the live device tree of a rooted PJE110 on ColorOS 17.0.1.200. First Linux-arm64e iPadOS 27.0.1 (24A446) v0 build (FD, kernel, payload, boot.img) completed on WSL2. Dual-system GPT split done with 64 GiB unixnu partition (sda15), Android userdata now 154.086 GiB; UniXNU UFS driver, Data seed and Synaptics/WCN6855 drivers are still missing."
 
 [[area]]
 id = "configuration"
 status = "planned"
 components = ["SoftwareAES", "AppleKeyStoreState"]
 paths = ["board.toml", "feeds.toml", "configs/**", ".gitmodules", ".github/**", ".gitignore"]
-inputs = ["SoC SM8550 (kalama), model 'Kalama MTP,aston', board-id 0x10008, msm-id 0x207/0x218; target ipados-27.0.1-24A446; userdata /dev/block/sda14 start 33298272 size 457361528 (512B sectors); unlocked bootloader (cmdline verifiedbootstate=orange)."]
+inputs = ["SoC SM8550 (kalama), model 'Kalama MTP,aston', board-id 0x10008, msm-id 0x207/0x218; target ipados-27.0.1-24A446; dual-system GPT (2026-12-29): Android userdata /dev/block/sda14 4096B LBA 4162284..44555007 (154.086 GiB), UniXNU unixnu /dev/block/sda15 LBA 44555008..61332223 (64 GiB); unlocked bootloader (cmdline verifiedbootstate=orange)."]
 configuration = ["[arch] page_size = 16384; feeds.toml pins UniXNU-sm8550-common e595ea04228e89752c1081a75bdcdbc513c473d9; defconfig aston_ipados27_defconfig; board DTS dts/aston.dts."]
 procedure = ["Pulled /sys/firmware/fdt and /sys/firmware/devicetree/base from the device (root), decompiled to phone.dts, copied values into board.toml / dts."]
-findings = ["Live DT is enough for memory map, panel name, touch and Wi-Fi nodes. Device reports verifiedbootstate=orange in /proc/cmdline while getprop shows locked/green (root hiding), so fastboot boot is expected to work."]
+findings = ["Live DT is enough for memory map, panel name, touch and Wi-Fi nodes. Device reports verifiedbootstate=orange in /proc/cmdline while getprop shows locked/green (root hiding), so fastboot boot is expected to work.", "v0 built on WSL2 Linux: iPadOS 27.0.1 (24A446), arm64e / xnu-12377.121.6, 16K CPU + 4K GPU pages; artifacts in artifacts/first-version/. Linux/arm64e workarounds: upstream clang ptrauth 3-arg, v-form SHA crypto macros, ArmCpu weak hook NULLs, profile-runtime stubs, unixnu_kernel_stack_shift symbol, -mcpu=apple-a14, snapshot instead of LTO fileset reference, payload.runtime disabled, prelink regression gate disabled (479 missing / 2356 stubbed sites in v0).", "Dual-system partition completed under Skyward Recovery (not TWRP): patched scripts/dual_sys copy in tools/dual_sys-skyward, F2FS 57170191 -> 40392463 blocks online shrink, GPT primary/backup rewritten and verified, Android 17 boots with /data 154G (107G free)."]
 completion = ["All source pins resolve; every selected component and dependency has a record; status shows the intended overrides and patch order."]
 limits = ["Firmware archive URL/SHA-256 and firmware preflight/extract scripts are not filled yet; board.example is false but [firmware.image] is intentionally absent."]
-next_action = ["Run ./unixnu defconfig aston_ipados27_defconfig -D ../UniXNU-aston on Linux/macOS and fix what status reports."]
+next_action = ["Boot artifacts/first-version/boot.img via fastboot boot on the unlocked PJE110 and capture UEFI/UniXNU/DarwinBoot/kernel logs; then enable UFS driver targeting /dev/block/by-name/unixnu and build a full payload with Data seed on macOS/GitHub Actions."]
 evidence = []
 
 [[area]]
@@ -28,10 +28,10 @@ paths = ["proprietary-files.txt", "scripts/extract-files.py", "scripts/stage-*",
 inputs = ["Mu-Silicium / uefi-sheng Platforms/OnePlus/astonPkg (aston.dsc, aston.fdf), Resources/Configs/aston.toml (uefi_fd base 0xA7100000 size 0x300000, header v4), Resources/DTBs/aston.dtb. DEVICE_MODEL=0 selects OnePlus Ace 3 SMBIOS (PJE110, board 23801)."]
 configuration = ["board.toml [firmware] config/dsc/fd/packages/defines; [bootimg] dtb = build/aston/aston.dtb."]
 procedure = ["Fork uefi-sheng to uefi-aston and add the UniXNU modules to aston.dsc/aston.fdf (UniXNU.inf, UniXNUDxe.inf, UniXNURamDiskDxe.inf, DarwinBoot.inf, DiskIoDxe, Fat, HobLib, FdtLib), then ./unixnu build firmware --uefi ../uefi-aston."]
-findings = ["Upstream astonPkg did not include the UniXNU modules (shengPkg does); uefi-aston commit 5d5d257 adds UniXNU.inf, UniXNUDxe.inf, UniXNURamDiskDxe.inf, DarwinBoot.inf to aston.dsc/DXE.inc/aston.fdf plus UniXNULib/FdtLib/HobLib, and comments out the missing aston/AcpiTables.inf.", "Firmware build on this Windows host stops at 'llvm-lib not found on PATH'; EDK2 CLANGPDB needs clang/lld-link/llvm-lib/llvm-rc on a Linux or macOS host.", "Binaries/aston vendor DXE drivers come from the Project-Silicium/Device-Binaries submodule and must be imported from the stock firmware."]
+findings = ["Upstream astonPkg did not include the UniXNU modules (shengPkg does); uefi-aston commit 5d5d257 adds UniXNU.inf, UniXNUDxe.inf, UniXNURamDiskDxe.inf, DarwinBoot.inf to aston.dsc/DXE.inc/aston.fdf plus UniXNULib/FdtLib/HobLib, and comments out the missing aston/AcpiTables.inf.", "SILICIUM_UEFI.fd (3,145,728 bytes, SHA-256 e87e77bd4245b530a9ab48d663df643cb9b18f71901d4eeb9aca4e92091fa395) built on WSL2 Ubuntu 24.04 with EDK2 CLANGPDB (Ubuntu clang/lld 18.1.3, CLANG_BIN=/usr/lib/llvm-18/bin); Binaries/aston and Mu submodules initialized under uefi-aston.", "dts/aston.dts is compiled to build/aston/aston.dtb by device:scripts/build-aston-dtb.py during firmware preflight (single contiguous low-2GiB ADT memory range)."]
 completion = ["Firmware image builds, enters UniXNU via DarwinBoot, publishes the framebuffer, and preserves the documented memory reservations."]
 limits = ["No firmware preflight/extract scripts yet; the ColorOS 17 full package at G:/1shuaji/ace3 17/images can be used as the vendor source."]
-next_action = ["Build SILICIUM_UEFI.fd on Linux/macOS with the LLVM toolchain and a preflight that imports Binaries/aston from the ColorOS package."]
+next_action = ["Keep Binaries/aston in the uefi-aston submodules and pass the built FD into bootimg; add firmware log exporter/QR capture for stage-1 debugging on device."]
 evidence = []
 
 [[area]]
@@ -67,13 +67,13 @@ id = "storage"
 status = "planned"
 components = []
 paths = ["drivers/*Ufs*", "scripts/*ufs*", "scripts/*storage*", "scripts/*userdata*", "scripts/*root*"]
-inputs = ["UFS host 0x1d84000 / PHY 0x1d80000 (SM8550); userdata = /dev/block/sda14, 4096-byte LBAs 4162284..61332474 (218 GiB)."]
+inputs = ["UFS host 0x1d84000 / PHY 0x1d80000 (SM8550); Android userdata = /dev/block/sda14, 4096-byte LBAs 4162284..44555007 (154.086 GiB); UniXNU unixnu = /dev/block/sda15, 4096-byte LBAs 44555008..61332223 (64 GiB, 68,719,476,736 bytes)."]
 configuration = ["board.toml [userdata] first_lba/last_lba/lba_bytes; &ufs/&ufsphy enabled in dts."]
 procedure = ["Reuse ShengUfs from sheng after the basic boot works."]
-findings = ["No hardware observation recorded yet."]
+findings = ["Dual-system partition created 2026-12-29 with UniXNU scripts/dual_sys under Skyward Recovery: GPT index 15 unixnu (64 GiB), GPT primary/backup verified, F2FS shrunk from 57170191 to 40392463 blocks (partition limit 40392724), Android boots with /data 154G (47G used, 107G free).", "v0 kernel has no UFS/storage driver enabled (components ShengUfs/VerifiedRoot/RamBlock disabled; defconfig CONFIG_XNU_NATIVE_UFS not set), so the unixnu partition is still empty and cannot be mounted by UniXNU yet."]
 completion = ["Host register, clock, link and SMMU facts match the board inventory; reads/GPT/known blocks are correct; root mounts."]
 limits = ["Not yet verified on hardware."]
-next_action = ["Add ShengUfs (or generic UFS component) to [components] and verify reads on hardware."]
+next_action = ["Add ShengUfs (or generic UFS component) and source-storage/VerifiedRoot setup, pointing its partition at GPT name/index unixnu (board.toml [userdata] now LBA 44555008..61332223), then verify reads/root mount on hardware."]
 evidence = []
 
 [[area]]
@@ -165,13 +165,13 @@ id = "packaging"
 status = "planned"
 components = ["XnuPrelink"]
 paths = ["scripts/package.sh", "scripts/*payload*", "scripts/*image*", "patches/**", "package/Kit.toml"]
-inputs = ["userdata 218 GiB; payload volume ASTONESP 176 MiB; boot image header v4, uefi-chunks ramdisk."]
+inputs = ["UniXNU partition unixnu 64 GiB (sda15); Android userdata 154.086 GiB (sda14); payload volume ASTONESP 176 MiB; boot image header v4, uefi-chunks ramdisk."]
 configuration = ["[package], [payload], [payload.runtime], [bootimg] in board.toml."]
 procedure = ["scripts/package.sh --dry-run --os 27 --page-size 16k --gpu-backend native"]
 findings = ["No hardware observation recorded yet."]
 completion = ["Kernel and prelink succeed, payload contains all declared inputs, boot image matches the bootloader format."]
 limits = ["Not yet verified on hardware."]
-next_action = ["Run package.sh --dry-run on Linux/macOS."]
+next_action = ["Run scripts/package.sh --check / release on macOS runner for the full runtime payload (init-data, trust cache, GPU addon, root policies) once the UFS driver is enabled."]
 evidence = []
 
 [[area]]
